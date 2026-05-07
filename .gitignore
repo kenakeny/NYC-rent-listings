@@ -1,0 +1,56 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Dependency folders
+node_modules/
+vendor/
+__pycache__/
+*.pyc
+
+# Build outputs
+dist/
+build/
+out/
+target/
+
+# IDEs
+.vscode/
+.idea/
+*.iml
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+
+# Coverage reports
+coverage/
+*.lcov
+
+# Cache
+.cache/
+*.cache
+
+# Python
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+
+# Java / JVM
+*.class
+
+# System backups
+*~
