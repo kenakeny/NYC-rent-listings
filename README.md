@@ -1,6 +1,36 @@
 # NYC Airbnb & Rental Market Analysis — Group 13
 
+[![CI](https://github.com/kenakeny/NYC-rent-listings/actions/workflows/ci.yml/badge.svg)](https://github.com/kenakeny/NYC-rent-listings/actions/workflows/ci.yml)
+
 A two-phase data science project that explores NYC short-term (Airbnb) and long-term (Craigslist) rental markets, covering data collection, cleaning, integration, and exploratory analysis.
+
+---
+
+## Quick Start (web app)
+
+A FastAPI app with a landing page (`/`) and an analytics dashboard (`/dashboard`) over the datasets in this repository. Requires Python 3.10+.
+
+```bash
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+Open <http://127.0.0.1:8000>. Interactive API docs are at `/docs`. Run the tests with `pytest tests -q`.
+
+| Endpoint | Returns |
+|----------|---------|
+| `/api/health` | Status and row count per dataset |
+| `/api/filters` | Datasets, boroughs, room types, chart ranges |
+| `/api/kpis` | Four headline metrics with deltas against a citywide baseline |
+| `/api/series` | Chart data: by construction year or by borough |
+| `/api/table` | Searchable, sortable, paginated listings or borough / neighbourhood summaries |
+
+Things to know when reading the numbers:
+
+- **Nightly rate** is the Airbnb `price` column divided by 5, following the Phase 2 analysis. The repository has no data dictionary confirming this; change `AIRBNB_PRICE_NIGHTS` in `app/config.py` if `price` is already per night.
+- **Airbnb prices are spread almost evenly** between $50 and $1,200, so differences between boroughs or construction years are small and should not be read as market signal.
+- **Craigslist prices under $500** (placeholders and weekly rates) are excluded from rent statistics.
+- The chart loads Chart.js from the jsDelivr CDN; the underlying numbers stay available under "View chart data" without it.
 
 ---
 
@@ -8,8 +38,11 @@ A two-phase data science project that explores NYC short-term (Airbnb) and long-
 
 ```
 .
-├── Group13Phase1.ipynb          # Phase 1: Airbnb data cleaning & EDA
-├── Group13Phase2.ipynb          # Phase 2: Craigslist scraping, integration & EDA
+├── app/                         # FastAPI web app (landing page + dashboard)
+├── tests/                       # Analytics and API tests
+├── requirements.txt             # Web app and test dependencies
+├── Phase1.ipynb                 # Phase 1: Airbnb data cleaning & EDA
+├── Phase2.ipynb                 # Phase 2: Craigslist scraping, integration & EDA
 ├── ScrapeCraigslist.py          # Playwright scraper for Craigslist NYC apartments
 ├── Airbnb_Open_Data.csv         # Raw Airbnb open dataset (~102k listings)
 ├── airbnb_cleaned.csv           # Cleaned Airbnb dataset (output of Phase 1)
@@ -23,7 +56,7 @@ A two-phase data science project that explores NYC short-term (Airbnb) and long-
 
 ## Phase 1 — Airbnb Dataset Cleaning & EDA
 
-**Notebook:** `Group13Phase1.ipynb`  
+**Notebook:** `Phase1.ipynb`  
 **Source data:** `Airbnb_Open_Data.csv` (~102,000 NYC Airbnb listings)
 
 ### Cleaning steps
@@ -54,7 +87,7 @@ A two-phase data science project that explores NYC short-term (Airbnb) and long-
 
 ## Phase 2 — Craigslist Scraping, Integration & EDA
 
-**Notebook:** `Group13Phase2.ipynb`  
+**Notebook:** `Phase2.ipynb`  
 **Scraper:** `ScrapeCraigslist.py`
 
 ### Data collection
@@ -89,6 +122,8 @@ python ScrapeCraigslist.py   # outputs nyc_apartments.csv
 
 ## Requirements
 
+For the notebooks and scraper (the web app uses `requirements.txt`):
+
 ```
 pandas
 numpy
@@ -109,11 +144,11 @@ playwright install chromium
 
 ## Running the Project
 
-1. **Phase 1** — Open and run `Group13Phase1.ipynb` with `Airbnb_Open_Data.csv` in the same directory. Outputs `airbnb_cleaned.csv`.
+1. **Phase 1** — Open and run `Phase1.ipynb` with `Airbnb_Open_Data.csv` in the same directory. Outputs `airbnb_cleaned.csv`.
 
 2. **Scrape Craigslist** — Run `ScrapeCraigslist.py` to produce `nyc_apartments.csv` (optional: a pre-scraped copy may already be present).
 
-3. **Phase 2** — Open and run `Group13Phase2.ipynb`. Requires both `airbnb_cleaned.csv` and `nyc_apartments.csv`. Outputs `airbnb_with_rental_data1.csv`.
+3. **Phase 2** — Open and run `Phase2.ipynb`. Requires both `airbnb_cleaned.csv` and `nyc_apartments.csv`. Outputs `airbnb_with_rental_data1.csv`.
 
 ---
 

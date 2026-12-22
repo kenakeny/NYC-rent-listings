@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }} — NYC short-term vs. long-term rental analytics</title>
+  <meta name="description" content="Compare NYC Airbnb nightly rates with Craigslist monthly rents, borough by borough.">
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/landing.css">
+</head>
+<body>
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="/">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12h4l3-8 4 16 3-8h4"/>
+        </svg>
+        {{ app_name }}
+      </a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <a class="btn btn-primary" href="/dashboard">Open Dashboard</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap hero">
+      <div>
+        <p class="eyebrow">NYC rental market analytics</p>
+        <h1>Price a month of rent<br>in Airbnb nights.</h1>
+        <p class="subhead">Airbnb listings and Craigslist rentals side by side, so you can compare nightly rates, monthly rents and break-even nights by borough.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/dashboard">Open Dashboard</a>
+          <a class="text-link" href="#how-it-works">See how it works</a>
+        </div>
+        <p class="trust">102k+ real listings · 5 boroughs · Open source</p>
+      </div>
+
+      <figure class="browser" aria-label="Dashboard preview">
+        <div class="browser-bar">
+          <span></span><span></span><span></span>
+          <p>{{ app_name }} / Dashboard</p>
+        </div>
+        <div class="browser-body">
+          <dl class="preview-kpis">
+            <div><dt>Median nightly</dt><dd>{{ overview.median_nightly | currency }}</dd></div>
+            <div><dt>Median rent</dt><dd>{{ overview.median_rent | currency }}</dd></div>
+            <div><dt>Break-even nights</dt><dd>{{ overview.breakeven_nights | decimal }}</dd></div>
+          </dl>
+          <div class="preview-chart">
+            <p>Break-even nights per month by borough</p>
+            {% set longest = overview.boroughs | map(attribute='breakeven_nights') | max %}
+            {% for row in overview.boroughs %}
+            <div class="bar-row">
+              <span>{{ row.borough }}</span>
+              <span class="bar-track"><span class="bar" style="width: {{ (row.breakeven_nights / longest * 100) | round(1) }}%"></span></span>
+              <span>{{ row.breakeven_nights | decimal }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <section class="coverage" aria-label="Data coverage">
+      <div class="wrap coverage-inner">
+        <p>Built on</p>
+        <ul>
+          <li>Airbnb Open Data</li>
+          <li>Craigslist NYC Rentals</li>
+          <li>All 5 Boroughs</li>
+          <li>200+ Neighbourhoods</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap section" id="features">
+      <h2>What you can do</h2>
+      <div class="grid-3">
+        <article class="card">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+          </svg>
+          <h3>Compare boroughs</h3>
+          <p>Each headline metric is shown against its citywide baseline.</p>
+        </article>
+        <article class="card">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>
+          </svg>
+          <h3>Search every listing</h3>
+          <p>Search, filter, sort and page through both sources or their integrated view.</p>
+        </article>
+        <article class="card">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v18M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/>
+          </svg>
+          <h3>Find the break-even</h3>
+          <p>See how many booked nights would match a month of long-term rent.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap section" id="how-it-works">
+      <h2>How it works</h2>
+      <ol class="grid-3 steps">
+        <li class="card">
+          <span class="step">1</span>
+          <h3>Clean</h3>
+          <p>Prices, borough names and room types are parsed and standardised.</p>
+        </li>
+        <li class="card">
+          <span class="step">2</span>
+          <h3>Integrate</h3>
+          <p>Craigslist rentals are matched with Airbnb statistics for their area.</p>
+        </li>
+        <li class="card">
+          <span class="step">3</span>
+          <h3>Explore</h3>
+          <p>Filter by borough and room type, then drill into neighbourhoods.</p>
+        </li>
+      </ol>
+    </section>
+
+    {% if overview.rent_gap %}
+    {% set gap = overview.rent_gap %}
+    <section class="wrap section">
+      <figure class="insight card">
+        <p class="eyebrow">From the data</p>
+        <p class="insight-number">{{ gap.gap_pct }}%</p>
+        <blockquote>The median Craigslist asking rent in {{ gap.high.borough }} is {{ gap.gap_pct }}% higher than in {{ gap.low.borough }}: {{ gap.high.median_rent | currency }} against {{ gap.low.median_rent | currency }} a month.</blockquote>
+        <figcaption>From a scraped snapshot with {{ gap.high.rentals | integer }} {{ gap.high.borough }} and {{ gap.low.rentals | integer }} {{ gap.low.borough }} listings.</figcaption>
+      </figure>
+    </section>
+    {% endif %}
+
+    <section class="wrap section" aria-labelledby="views-title">
+      <h2 id="views-title">Choose a view</h2>
+      <div class="grid-3">
+        <a class="card tier" href="/dashboard?dataset=airbnb">
+          <h3>Short-Term Airbnb</h3>
+          <p class="tier-number">{{ overview.airbnb_listings | integer }}</p>
+          <p>listings · median {{ overview.median_nightly | currency }} a night</p>
+          <span>Explore Airbnb →</span>
+        </a>
+        <a class="card tier" href="/dashboard?dataset=craigslist">
+          <h3>Long-Term Craigslist</h3>
+          <p class="tier-number">{{ overview.rentals | integer }}</p>
+          <p>rentals · median {{ overview.median_rent | currency }} a month</p>
+          <span>Explore Craigslist →</span>
+        </a>
+        <a class="card tier" href="/dashboard?dataset=combined">
+          <h3>Integrated Market</h3>
+          <p class="tier-number">{{ overview.integrated_rows | integer }}</p>
+          <p>matched rentals · {{ overview.breakeven_nights | decimal }} break-even nights</p>
+          <span>Explore combined →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="wrap section faq" id="faq">
+      <h2>FAQ</h2>
+      <details name="faq">
+        <summary>Where does the data come from?</summary>
+        <p>Short-term listings come from the Airbnb Open Data file for New York City. Long-term rentals were scraped from Craigslist by the scraper in this repository.</p>
+      </details>
+      <details name="faq">
+        <summary>How is break-even calculated?</summary>
+        <p>Median monthly rent divided by median Airbnb nightly rate. It ignores fees, taxes, vacancy and local short-term rental rules.</p>
+      </details>
+      <details name="faq">
+        <summary>How is the nightly rate derived?</summary>
+        {% if price_nights > 1 %}
+        <p>The project's Phase 2 analysis treats the Airbnb price as covering {{ price_nights }} nights, so the dashboard divides it by {{ price_nights }}.</p>
+        {% else %}
+        <p>The Airbnb price is used as the nightly rate.</p>
+        {% endif %}
+      </details>
+      <details name="faq">
+        <summary>Is this live market data?</summary>
+        <p>No. It is a fixed snapshot stored in the repository, so use it for comparison and not as a current quote.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <p>{{ app_name }} · NYC Airbnb &amp; Craigslist rental analysis</p>
+      <nav aria-label="Footer">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/docs">API docs</a>
+        <a href="{{ repo_url }}">GitHub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="/static/js/landing.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — {{ app_name }}</title>
+  <link rel="stylesheet" href="/static/css/tokens.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+</head>
+<body>
+  <div class="shell" id="shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <a class="brand" href="/">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12h4l3-8 4 16 3-8h4"/>
+          </svg>
+          <span class="label">{{ app_name }}</span>
+        </a>
+        <button type="button" class="icon-btn" id="collapse" aria-controls="sidebar" aria-expanded="true" aria-label="Collapse sidebar">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 6-6 6 6 6"/>
+          </svg>
+        </button>
+      </div>
+      <nav aria-label="Dashboard views">
+        <button type="button" class="side-link" data-view="overview" title="Overview">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+          <span class="label">Overview</span>
+        </button>
+        <button type="button" class="side-link" data-view="boroughs" title="Boroughs">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>
+          <span class="label">Boroughs</span>
+        </button>
+        <button type="button" class="side-link" data-view="neighbourhoods" title="Neighbourhoods">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span class="label">Neighbourhoods</span>
+        </button>
+        <button type="button" class="side-link" data-view="settings" title="Settings">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+          <span class="label">Settings</span>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <label class="sr-only" for="dataset">Dataset</label>
+        <select id="dataset" class="control">
+          {% for key, dataset in datasets.items() %}
+          <option value="{{ key }}" {% if key == active_dataset %}selected{% endif %}>{{ dataset.label }}</option>
+          {% endfor %}
+        </select>
+        <label class="sr-only" for="search">Search the table</label>
+        <input id="search" class="control search" type="search" maxlength="100" placeholder="Search listings or neighbourhoods" autocomplete="off">
+        <details class="menu" id="menu">
+          <summary aria-label="About this data">i</summary>
+          <div class="menu-panel">
+            <p><strong>About this data</strong></p>
+            <p>Fixed snapshot of NYC Airbnb Open Data and scraped Craigslist rentals.</p>
+            <a href="/">Landing page</a>
+            <a href="/docs">API docs</a>
+            <a href="{{ repo_url }}">GitHub repository</a>
+          </div>
+        </details>
+      </header>
+
+      <main class="content">
+        <div>
+          <h1 id="page-title">Overview</h1>
+          <p class="muted" id="scope"></p>
+        </div>
+        <p class="error" id="error" role="alert" hidden></p>
+
+        <div class="stack" id="market">
+          <section class="kpis" id="kpis" aria-label="Key metrics" aria-live="polite"></section>
+
+          <section class="card" aria-labelledby="chart-title">
+            <header class="card-head">
+              <h2 id="chart-title">Chart</h2>
+              <div class="toolbar">
+                <div class="segmented" id="chart-view" role="group" aria-label="Chart view">
+                  <button type="button" data-value="trend">By year built</button>
+                  <button type="button" data-value="boroughs">By borough</button>
+                </div>
+                <div class="segmented" id="range" role="group" aria-label="Construction year range">
+                  {% for range in ranges %}
+                  <button type="button" data-value="{{ range }}">{{ range }}</button>
+                  {% endfor %}
+                </div>
+              </div>
+            </header>
+            <div class="toolbar filters">
+              <div class="chips" id="borough-chips" role="group" aria-label="Borough">
+                <button type="button" data-value="">All boroughs</button>
+                {% for borough in boroughs %}
+                <button type="button" data-value="{{ borough }}">{{ borough }}</button>
+                {% endfor %}
+              </div>
+              <label class="sr-only" for="room-type">Room type</label>
+              <select id="room-type" class="control">
+                <option value="">All room types</option>
+                {% for room_type in room_types %}
+                <option value="{{ room_type }}">{{ room_type }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="chart-box"><canvas id="chart" role="img" aria-labelledby="chart-title"></canvas></div>
+            <p class="muted small" id="chart-note"></p>
+            <details class="chart-data">
+              <summary>View chart data</summary>
+              <div class="table-scroll" id="chart-data"></div>
+            </details>
+          </section>
+
+          <section class="card" aria-labelledby="table-title">
+            <header class="card-head"><h2 id="table-title">Listings</h2></header>
+            <div class="table-scroll" id="table-scroll">
+              <table>
+                <thead id="table-head"></thead>
+                <tbody id="table-body"></tbody>
+              </table>
+            </div>
+            <footer class="pager">
+              <span class="muted small" id="page-info" aria-live="polite"></span>
+              <button type="button" class="btn" id="prev">Prev</button>
+              <button type="button" class="btn" id="next">Next</button>
+            </footer>
+          </section>
+        </div>
+
+        <section class="card settings" id="settings" hidden>
+          <h2>Preferences</h2>
+          <p class="muted small">Saved in this browser.</p>
+          <label for="default-dataset">Default dataset</label>
+          <select id="default-dataset" class="control">
+            {% for key, dataset in datasets.items() %}
+            <option value="{{ key }}">{{ dataset.label }}</option>
+            {% endfor %}
+          </select>
+          <label for="page-size">Rows per page</label>
+          <select id="page-size" class="control">
+            {% for size in page_sizes %}
+            <option value="{{ size }}" {% if size == default_page_size %}selected{% endif %}>{{ size }}</option>
+            {% endfor %}
+          </select>
+          <h2>Data assumptions</h2>
+          <ul class="muted">
+            {% if price_nights > 1 %}
+            <li>Airbnb nightly rate = listed price ÷ {{ price_nights }}, following the project's Phase 2 analysis.</li>
+            {% endif %}
+            <li>Craigslist prices under ${{ min_rent }} are shown as missing and excluded from rent medians.</li>
+            <li>Break-even ignores fees, taxes, vacancy and short-term rental rules.</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="/static/js/dashboard.js" defer></script>
+</body>
+</html>
